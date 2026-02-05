@@ -1,47 +1,90 @@
-import { Request, Response } from "express";
-import { AttendanceService } from "../Service/attendance.service";
+import { Request, Response, NextFunction } from "express";
+import { AttendanceService } from "../service/attendance.service";
+const attendanceService = new AttendanceService();
 
-export const AttendanceController = {
-  getAll: async (_req: Request, res: Response) => {
-    const data = await AttendanceService.getAll();
-    res.json({ success: true, data });
-  },
-
-  getById: async (req: Request, res: Response) => {
-    const data = await AttendanceService.getById(req.params.id);
-    if (!data)
-      return res
-        .status(404)
-        .json({ success: false, message: "Attendance not found" });
-    res.json({ success: true, data });
-  },
-
-  create: async (req: Request, res: Response) => {
+export class AttendanceController {
+  static async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const data = await AttendanceService.create(req.body);
-      res.status(201).json({ success: true, data });
-    } catch (err) {
-      res
-        .status(400)
-        .json({ success: false, message: "Invalid data", error: err });
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+
+      const result = await attendanceService.getAll(page, limit);
+      res.status(200).json({
+        success: true,
+        page,
+        limit,
+        data: result.data,
+      });
+    } catch (error) {
+      next(error); // Delegate error handling to centralized middleware
     }
-  },
+  }
 
-  update: async (req: Request, res: Response) => {
-    const updated = await AttendanceService.update(req.params.id, req.body);
-    if (!updated)
-      return res
-        .status(404)
-        .json({ success: false, message: "Attendance not found" });
-    res.json({ success: true, data: updated });
-  },
+  static async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const attendance = await attendanceService.getById(req.params.id);
 
-  delete: async (req: Request, res: Response) => {
-    const removed = await AttendanceService.remove(req.params.id);
-    if (!removed)
-      return res
-        .status(404)
-        .json({ success: false, message: "Attendance not found" });
-    res.status(204).send();
-  },
-};
+      if (!attendance) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Attendance not found" });
+      }
+
+      res.status(200).json({ success: true, data: attendance });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async create(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { member, date, checkInTime, checkOutTime } = req.body;
+
+      const newAttendance = await attendanceService.create({
+        date,
+        member,
+
+        checkInTime,
+        checkOutTime,
+      });
+      res.status(201).json({ success: true, data: newAttendance });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const updatedAttendance = await attendanceService.update(
+        req.params.id,
+        req.body
+      );
+
+      if (!updatedAttendance) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Attendance not found" });
+      }
+
+      res.status(200).json({ success: true, data: updatedAttendance });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async delete(req: Request, res: Response, next: NextFunction) {
+    try {
+      const deleted = await attendanceService.delete(req.params.id);
+
+      if (!deleted) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Attendence not found" });
+      }
+
+      res.status(204).send(); // No Content
+    } catch (error) {
+      next(error);
+    }
+  }
+}

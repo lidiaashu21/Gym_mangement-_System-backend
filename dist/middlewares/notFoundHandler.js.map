@@ -1,0 +1,1 @@
+{"version":3,"file":"notFoundHandler.js","sourceRoot":"","sources":["../../src/middlewares/notFoundHandler.ts"],"names":[],"mappings":";;;AACA,yEAAyD,CAAC,EAAE;AAErD,MAAM,QAAQ,GAAG,CAAC,GAAY,EAAE,GAAa,EAAE,IAAkB,EAAE,EAAE;IAC1E,MAAM,KAAK,GAAG,IAAI,sCAAW,CAAC,eAAe,GAAG,CAAC,WAAW,EAAE,EAAE,GAAG,CAAC,CAAC;IAErE,IAAI,CAAC,KAAK,CAAC,CAAC;AACd,CAAC,CAAC;AAJW,QAAA,QAAQ,YAInB"}

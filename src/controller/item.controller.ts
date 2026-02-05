@@ -1,34 +1,88 @@
-// src/controllers/ItemController.ts
-import { Request, Response } from "express";
-import { ItemService } from "../Service/ItemService";
+import { Request, Response, NextFunction } from "express";
+import { ItemService } from "../service/item.service";
+const itemService = new ItemService();
 
 export class ItemController {
-  static async create(req: Request, res: Response) {
-    //const fileName = req.file?.filename;
-    const result = await ItemService.create(req.body);
-    res.status(result.statusCode!).json(result);
+  static async getAll(req: Request, res: Response, next: NextFunction) {
+    try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+
+      const result = await itemService.getAll(page, limit);
+      res.status(200).json({
+        success: true,
+        page,
+        limit,
+        data: result.data,
+      });
+    } catch (error) {
+      next(error); // Delegate error handling to centralized middleware
+    }
   }
 
-  static async getAll(req: Request, res: Response) {
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 10;
-    const result = await ItemService.getAll(page, limit);
-    res.status(result.statusCode!).json(result);
+  static async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const item = await itemService.getById(req.params.id);
+
+      if (!item) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Item not found" });
+      }
+
+      res.status(200).json({ success: true, data: item });
+    } catch (error) {
+      next(error);
+    }
   }
 
-  static async getById(req: Request, res: Response) {
-    const result = await ItemService.getById(req.params.id);
-    res.status(result.statusCode!).json(result);
+  static async create(req: Request, res: Response, next: NextFunction) {
+    console.log("MM");
+    try {
+      const { name, description, category, isAvailable } = req.body;
+
+      const newItem = await itemService.create({
+        name,
+        description,
+        category,
+        isAvailable,
+      });
+
+      res.status(201).json({ success: true, data: newItem });
+    } catch (error) {
+      next(error);
+    }
   }
 
-  static async update(req: Request, res: Response) {
-    //const fileName = req.file?.filename;
-    const result = await ItemService.update(req.params.id, req.body);
-    res.status(result.statusCode!).json(result);
+  static async update(req: Request, res: Response, next: NextFunction) {
+    try {
+      const updatedItem = await itemService.update(req.params.id, req.body);
+
+      if (!updatedItem) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Item not found" });
+      }
+
+      res.status(200).json({ success: true, data: updatedItem });
+    } catch (error) {
+      next(error);
+    }
   }
 
-  static async delete(req: Request, res: Response) {
-    const result = await ItemService.delete(req.params.id);
-    res.status(result.statusCode!).json(result);
+  static async delete(req: Request, res: Response, next: NextFunction) {
+    try {
+      const deleted = await itemService.delete(req.params.id);
+
+      if (!deleted) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Item not found" });
+      }
+
+      res.status(204).send(); // No Content
+    } catch (error) {
+      next(error);
+    }
   }
 }

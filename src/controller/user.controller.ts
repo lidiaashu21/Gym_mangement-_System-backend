@@ -3,13 +3,14 @@ import { UserService } from "../service/User.service";
 import { UserRole } from "../entities/User";
 const userService = new UserService();
 
-export class UserController {
+export default class UserController {
   static async getAll(req: Request, res: Response, next: NextFunction) {
     try {
       const page = Number(req.query.page) || 1;
       const limit = Number(req.query.limit) || 10;
 
       const result = await userService.getAll(page, limit);
+      console.log(result.data);
       res.status(200).json({
         success: true,
         page,
@@ -30,6 +31,7 @@ export class UserController {
           .status(404)
           .json({ success: false, message: "User not found" });
       }
+      console.log(user);
 
       res.status(200).json({ success: true, data: user });
     } catch (error) {
@@ -101,7 +103,7 @@ export class UserController {
           .json({ success: false, message: "User not found" });
       }
 
-      res.status(204).send(); // No Content
+      res.status(204).send();
     } catch (error) {
       next(error);
     }

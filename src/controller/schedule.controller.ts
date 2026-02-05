@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { ScheduleService } from "../Service/schedule.service";
+import { ScheduleService } from "../service/scedule.service";
 
 const service = new ScheduleService();
 

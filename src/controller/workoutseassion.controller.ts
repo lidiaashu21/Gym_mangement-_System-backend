@@ -1,6 +1,6 @@
 // src/controllers/WorkoutSessionController.ts
 import { Request, Response } from "express";
-import { WorkoutSessionService } from "../Service/WorkoutSessionService";
+import { WorkoutSessionService } from "../service/workoutsession.service";
 
 const service = new WorkoutSessionService();
 
@@ -16,7 +16,7 @@ export class WorkoutSessionController {
 
   static async findAll(req: Request, res: Response) {
     try {
-      const sessions = await service.findAll();
+      const sessions = await service.getAll();
       res.json({ success: true, data: sessions });
     } catch (error) {
       res.status(500).json({ success: false, error });
@@ -25,7 +25,7 @@ export class WorkoutSessionController {
 
   static async findOne(req: Request, res: Response) {
     try {
-      const session = await service.findOne(req.params.id);
+      const session = await service.getById(req.params.id);
       if (!session)
         return res.status(404).json({ success: false, message: "Not found" });
 
@@ -49,7 +49,7 @@ export class WorkoutSessionController {
 
   static async remove(req: Request, res: Response) {
     try {
-      const deleted = await service.remove(req.params.id);
+      const deleted = await service.delete(req.params.id);
       if (!deleted)
         return res.status(404).json({ success: false, message: "Not found" });
 

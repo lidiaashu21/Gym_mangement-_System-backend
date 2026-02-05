@@ -1,4 +1,4 @@
-import User from "../entity/User";
+import { User } from "../entities/User";
 import { ApiResponse } from "../interface/response.interface";
 import AppDataSource from "../config/data-source";
 import bcrypt from "bcrypt";
@@ -22,7 +22,7 @@ export class UserService {
         statusCode: 200,
       };
     } catch (error) {
-      return { sucess: false, error, statusCode: 500 };
+      return { success: false, error, statusCode: 500 };
     }
   }
   async getById(id: string): Promise<ApiResponse<User>> {
@@ -33,7 +33,7 @@ export class UserService {
       }
       return { success: true, data: user, statusCode: 200 };
     } catch (error) {
-      return { succes: false, error, statusCode: 500 };
+      return { success: false, error, statusCode: 500 };
     }
   }
   async getUserByType(type: string): Promise<ApiResponse<User[]>> {
@@ -63,7 +63,7 @@ export class UserService {
     imagePath?: string
   ): Promise<ApiResponse<User>> {
     try {
-      const exists = await this.userRepo.findOneBy({ emile: data.email });
+      const exists = await this.userRepo.findOneBy({ email: data.email });
       if (exists) {
         return {
           success: false,

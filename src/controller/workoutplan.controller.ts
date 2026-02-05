@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { WorkoutPlan } from "../entities/WorkoutPlan";
+import { WorkoutPlan } from "../entities/Workoutplan";
 import AppDataSource from "../config/data-source";
 
 const workoutPlanRepo = AppDataSource.getRepository(WorkoutPlan);

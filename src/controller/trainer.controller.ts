@@ -1,5 +1,5 @@
-import { Request, Response } from "express";
-import { TrainerService } from "../Service/trainer.service";
+import { Request, Response, NextFunction } from "express";
+import { TrainerService } from "../service/trainer.service";
 
 const service = new TrainerService();
 
@@ -26,8 +26,12 @@ export class TrainerController {
     res.status(result.statusCode || 500).json(result);
   }
 
-  static async delete(req: Request, res: Response) {
-    const result = await service.delete(req.params.id);
-    res.status(result.statusCode || 500).json(result);
+  static async delete(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await service.delete(req.params.id);
+      res.status(result.statusCode || 500).json(result);
+    } catch (error) {
+      next(error);
+    }
   }
 }

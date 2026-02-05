@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { MembershipPlanService } from "../Service/membershipPlan.service";
+import { MembershipPlanService } from "../service/memebership.service";
 
 const service = new MembershipPlanService();
 
